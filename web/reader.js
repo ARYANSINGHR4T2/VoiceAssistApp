@@ -30,9 +30,9 @@ function createReader(engine, Utterance, render) {
   let run = 0
   let state = 'idle'
   let pending = null
-  function set(next, message) {
+  function set(next, message, failed = false) {
     state = next
-    render(state, message)
+    render(state, message, failed)
   }
   function stop() {
     run++
@@ -64,7 +64,7 @@ function createReader(engine, Utterance, render) {
       part.onerror = () => {
         if (active === run) {
           run++
-          set('idle', 'Playback failed. Try the system voice or another browser.')
+          set('idle', 'Playback failed.', true)
         }
       }
       set('reading', 'Reading part ' + index + ' of ' + chunks.length)
@@ -89,3 +89,46 @@ function createReader(engine, Utterance, render) {
 }
 
 if (typeof module !== 'undefined') module.exports = { splitText, commandFor, createReader }
+
+function createPacedReader(render, display, timers = globalThis) {
+  let state = 'idle', chunks = [], index = 0, speed = 1, timer
+  function set(next, message) {
+    state = next
+    render(state, message)
+  }
+  function stop() {
+    timers.clearTimeout(timer)
+    display('')
+    set('idle', 'Stopped')
+  }
+  function show() {
+    if (index >= chunks.length) {
+      set('idle', 'Finished reading on screen.')
+      return
+    }
+    const phrase = chunks[index]
+    display(phrase)
+    set('reading', 'On screen · ' + (index + 1) + ' of ' + chunks.length)
+    const ms = Math.max(1500, phrase.split(/\s+/).length * 360) / speed
+    timer = timers.setTimeout(() => { index++; show() }, ms)
+  }
+  function read(text, voice, rate) {
+    stop()
+    chunks = splitText(text, 54)
+    if (!chunks.length) return set('idle', 'Enter text to start reading.')
+    index = 0
+    speed = rate
+    show()
+  }
+  function pause() {
+    if (state !== 'reading') return
+    timers.clearTimeout(timer)
+    set('paused', 'Paused on screen')
+  }
+  function resume() {
+    if (state === 'paused') show()
+  }
+  return { read, stop, pause, resume, get state() { return state } }
+}
+
+if (typeof module !== 'undefined') module.exports.createPacedReader = createPacedReader

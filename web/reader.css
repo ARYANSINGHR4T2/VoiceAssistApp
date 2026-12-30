@@ -35,3 +35,5 @@ summary { padding:.6rem 0; font-weight:600 }
   button { padding:.5rem }
   header { font-size:.85rem }
 }
+#phrase { margin:1rem 0; padding:1.25rem; border-left:3px solid #bacbda; background:#1b1e23; font-size:1.45rem; overflow-wrap:anywhere; min-height:6rem }
+#modeInfo { font-size:.92rem; color:#d4dfeb }

@@ -16,6 +16,8 @@ Extract the ZIP, open `web/index.html` in a browser and choose **Try a sample** 
 | Change the next reading | `faster` and `slower` |
 | Adjust text size | `larger text` and `normal text` |
 
+Choose **On-screen only** to read short phrases at your own pace without audio. If speech output fails, the reader switches to this mode and explains why.
+
 The reader breaks text into short utterances. A run number protects a new reading from callbacks left over after cancellation. All controls are available without a microphone. Speech availability, pause behavior and voices depend on the browser and operating system.
 
 ## Privacy and scope

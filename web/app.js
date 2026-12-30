@@ -12,7 +12,7 @@ function updateCount() {
   $('sample').disabled = !!text.value
 }
 text.oninput = () => {
-  if (reader && reader.state !== 'idle') reader.stop()
+  if (reader && (reader.state !== 'idle' || !$('phrase').hidden)) reader.stop()
   updateCount()
 }
 $('sample').onclick = () => {
@@ -28,36 +28,59 @@ function size(large) {
 }
 $('large').onclick = () => size(!document.documentElement.classList.contains('large'))
 
+function updateControls(state, message) {
+  $('status').textContent = message
+  $('pause').disabled = $('stop').disabled = state === 'idle'
+  $('pause').textContent = state === 'paused' ? 'Resume' : 'Pause'
+  $('play').textContent = state === 'idle' ? (reader === paced ? 'Read on screen' : 'Read aloud') : 'Restart'
+}
+const paced = createPacedReader(updateControls, phrase => {
+  $('phrase').hidden = !phrase
+  $('phrase').textContent = phrase
+})
+let audioReader
 if (synth && window.SpeechSynthesisUtterance) {
-  reader = createReader(synth, window.SpeechSynthesisUtterance, (state, message) => {
-    $('status').textContent = message
-    $('pause').disabled = $('stop').disabled = state === 'idle'
-    $('pause').textContent = state === 'paused' ? 'Resume' : 'Pause'
-    $('play').textContent = state === 'idle' ? 'Read aloud' : 'Restart'
+  audioReader = createReader(synth, window.SpeechSynthesisUtterance, (state, message, failed) => {
+    if (failed && reader === audioReader) {
+      $('modeInfo').hidden = false
+      $('voice').value = 'screen'
+      reader = paced
+      reader.read(text.value, null, Number($('rate').value))
+      return
+    }
+    updateControls(state, message)
   })
   function loadVoices() {
     const select = $('voice')
     const selected = select.value
-    select.replaceChildren(new Option('System default', ''))
+    select.replaceChildren(new Option('System default', ''), new Option('On-screen only', 'screen'))
     voices = synth.getVoices()
     for (const voice of voices) {
       const label = voice.name + ' · ' + voice.lang + (voice.localService ? ' · local' : ' · network')
       select.add(new Option(label, voice.voiceURI))
     }
-    if (voices.some(v => v.voiceURI === selected)) select.value = selected
+    if (selected === 'screen' || voices.some(v => v.voiceURI === selected)) select.value = selected
   }
   loadVoices()
   synth.onvoiceschanged = loadVoices
-  $('play').onclick = () => {
-    recognition?.abort()
-    reader.read(text.value, voices.find(v => v.voiceURI === $('voice').value), Number($('rate').value))
-  }
-  $('pause').onclick = () => reader.state === 'paused' ? reader.resume() : reader.pause()
-  $('stop').onclick = reader.stop
 } else {
-  $('status').textContent = 'This browser has no speech output. You can still edit and enlarge text.'
-  for (const id of ['play', 'voice', 'rate']) $(id).disabled = true
+  $('voice').replaceChildren(new Option('On-screen only', 'screen'))
+  $('modeInfo').hidden = false
 }
+reader = audioReader || paced
+updateControls('idle', 'Ready')
+$('voice').onchange = () => {
+  reader.stop()
+  reader = $('voice').value === 'screen' ? paced : audioReader
+  $('modeInfo').hidden = !!audioReader
+  updateControls('idle', 'Ready')
+}
+$('play').onclick = () => {
+  recognition?.abort()
+  reader.read(text.value, voices.find(v => v.voiceURI === $('voice').value), Number($('rate').value))
+}
+$('pause').onclick = () => reader.state === 'paused' ? reader.resume() : reader.pause()
+$('stop').onclick = () => reader.stop()
 
 function execute(input) {
   const action = commandFor(input)
@@ -67,10 +90,6 @@ function execute(input) {
   }
   $('heard').textContent = 'Command received — ' + action
   if (action.endsWith('text')) return size(action === 'larger text')
-  if (!reader) {
-    $('heard').textContent = 'Speech playback is unavailable.'
-    return
-  }
   if (action === 'read') $('play').click()
   else if (action === 'faster' || action === 'slower') {
     const rate = $('rate')

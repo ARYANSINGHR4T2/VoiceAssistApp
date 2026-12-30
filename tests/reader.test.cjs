@@ -61,3 +61,27 @@ test('pause across a chunk boundary and continue once', () => {
   reader.stop()
   assert.equal(reader.state, 'idle')
 })
+
+test('paced reading can pause, resume and stop without a speech engine', () => {
+  let callback, phrase, duration
+  const timers = {
+    setTimeout(fn, delay) { callback = fn; duration = delay; return 1 },
+    clearTimeout() { callback = null }
+  }
+  const reader = require('../web/reader').createPacedReader(() => {}, p => { phrase = p }, timers)
+  reader.read('first '.repeat(9) + 'second', null, 1)
+  assert.match(phrase, /^first/)
+  assert.equal(duration, 9 * 360)
+  reader.pause()
+  assert.equal(callback, null)
+  reader.resume()
+  callback()
+  assert.equal(phrase, 'second')
+  callback()
+  assert.equal(reader.state, 'idle')
+  reader.read('a new phrase', null, 2)
+  assert.equal(duration, 750)
+  reader.stop()
+  assert.equal(phrase, '')
+  assert.equal(callback, null)
+})
