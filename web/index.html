@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VoiceAssist · Read aloud</title>
+  <link rel="stylesheet" href="reader.css">
+  <script defer src="reader.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <strong><svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 14v5M10 8v16M16 3v26M22 9v14M28 13v6"/></svg> VoiceAssist</strong>
+    <button id="large" aria-pressed="false">Large text</button>
+  </header>
+  <main>
+    <p class="kicker">READ ALOUD</p>
+    <h1>Listen to your text.</h1>
+    <label for="text">Paste or type up to 12,000 characters</label>
+    <textarea id="text" maxlength="12000" rows="7" placeholder="Start with a paragraph, an email or a page of notes."></textarea>
+    <div class="strip"><span id="count">0 words</span><button id="sample">Try a sample</button></div>
+    <div class="settings">
+      <label>Voice<select id="voice" aria-describedby="privacy"><option value="">System default</option></select></label>
+      <label>Speed<select id="rate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+    </div>
+    <div class="controls">
+      <button id="play" class="primary" aria-keyshortcuts="Control+Enter Meta+Enter">Read aloud</button>
+      <button id="pause" disabled>Pause</button>
+      <button id="stop" disabled aria-keyshortcuts="Escape">Stop</button>
+    </div>
+    <p id="status" role="status">Ready</p>
+    <p id="privacy">Some voices use online services. Choose a voice marked local for on-device speech. Avoid confidential text.</p>
+    <details>
+      <summary>Commands and keyboard shortcuts</summary>
+      <p>Press Ctrl or ⌘ + Enter to start. Esc stops playback and listening. Type a command or use the microphone for one command in English.</p>
+      <form id="command"><label for="words">Command</label>
+        <div class="controls"><input id="words" placeholder="Read, pause, resume or stop" autocomplete="off" required><button>Run</button></div>
+      </form>
+      <p>Also try “faster”, “slower”, “larger text” or “normal text”. Voice and speed changes apply on the next read.</p>
+      <p id="micInfo">Your browser may send audio to its recognition service. Listening starts only when you choose the button below.</p>
+      <button id="mic" aria-describedby="micInfo">Listen for one command</button>
+      <p id="heard" role="status"></p>
+    </details>
+  </main>
+</body>
+</html>

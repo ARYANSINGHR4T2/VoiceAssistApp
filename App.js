@@ -19,7 +19,7 @@ import CameraController from './src/controllers/CameraController';
 import DeviceController from './src/controllers/DeviceController';
 import CommunicationController from './src/controllers/CommunicationController';
 import NavigationController from './src/controllers/NavigationController';
-import EmergencyController from './src/controllers/EmergencyController';
+
 
 class VoiceAssistApp extends Component {
   constructor(props) {
@@ -44,7 +44,7 @@ class VoiceAssistApp extends Component {
     this.deviceController = new DeviceController(this);
     this.communicationController = new CommunicationController(this);
     this.navigationController = new NavigationController(this);
-    this.emergencyController = new EmergencyController(this);
+
 
     // Bind voice event handlers
     Voice.onSpeechStart = this.onSpeechStart.bind(this);
@@ -192,7 +192,7 @@ class VoiceAssistApp extends Component {
   };
 
   processVoiceCommand(command) {
-    console.log('Processing command:', command);
+
     
     // Check for wake words
     const wakeWords = ['hey assistant', 'voice assistant', 'assistant'];
@@ -212,7 +212,7 @@ class VoiceAssistApp extends Component {
 
     // Process different types of commands
     if (this.isEmergencyCommand(cleanCommand)) {
-      this.emergencyController.handleEmergencyCommand(cleanCommand);
+      this.speak('This prototype cannot make emergency calls.');
     } else if (this.isCameraCommand(cleanCommand)) {
       this.cameraController.handleCameraCommand(cleanCommand);
     } else if (this.isDeviceCommand(cleanCommand)) {
@@ -274,7 +274,7 @@ class VoiceAssistApp extends Component {
     return (
       <View style={styles.container}>
         <Text style={styles.title}>VoiceAssist</Text>
-        <Text style={styles.subtitle}>Hands-Free Mobile Assistant</Text>
+        <Text style={styles.subtitle}>Experimental prototype</Text>
         
         <View style={styles.statusContainer}>
           <Text style={styles.status}>
@@ -294,13 +294,7 @@ class VoiceAssistApp extends Component {
 
         <View style={styles.instructionsContainer}>
           <Text style={styles.instructionsTitle}>Voice Commands:</Text>
-          <Text style={styles.instruction}>📸 "Take a photo" / "Start recording"</Text>
-          <Text style={styles.instruction}>💡 "Turn on flashlight" / "Turn off flashlight"</Text>
-          <Text style={styles.instruction}>📞 "Call [contact name]"</Text>
-          <Text style={styles.instruction}>💬 "Send message to [contact]"</Text>
-          <Text style={styles.instruction}>🚨 "Emergency" / "Call 911"</Text>
-          <Text style={styles.instruction}>📱 "Open [app name]"</Text>
-          <Text style={styles.instruction}>🔊 "Volume up" / "Volume down"</Text>
+          <Text style={styles.instruction}>Device actions are experimental. No emergency service is available.</Text>
         </View>
       </View>
     );

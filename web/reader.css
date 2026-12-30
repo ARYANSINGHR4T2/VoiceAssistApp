@@ -1,0 +1,37 @@
+* { box-sizing:border-box }
+:root { color-scheme:dark; font:17px/1.55 system-ui,sans-serif; color:#f4f5f6; background:#0e0f11 }
+:root.large { font-size:22px }
+body { width:min(92%,840px); margin:0 auto 4rem }
+header, header strong, .strip, .controls { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap }
+header, .strip { justify-content:space-between }
+header { border-bottom:1px solid #33373b; padding:1.15rem 0 }
+header strong { letter-spacing:-.04em; font-size:1.2rem }
+main { padding-top:clamp(2rem,6vw,4rem) }
+.kicker { letter-spacing:.18em; font-size:.8rem; font-weight:600; margin:0 }
+h1 { font-size:clamp(2rem,7vw,3.6rem); font-weight:550; line-height:1.05; letter-spacing:-.055em; margin:.6rem 0 2rem }
+p, .strip, label { color:#c2c6cc }
+button, select, textarea, input { font:inherit; border:1px solid #484e55; border-radius:10px; background:#1b1d21; color:white; padding:.65rem .9rem; min-height:48px }
+textarea, select { display:block; width:100%; margin-top:.45rem }
+textarea { padding:1rem; resize:vertical; line-height:1.6 }
+textarea::placeholder, input::placeholder { color:#a8adb6 }
+input { flex:auto; min-width:0 }
+button, summary, select { cursor:pointer }
+button:hover:enabled { border-color:#fff }
+button:disabled { opacity:.5; cursor:default }
+button[aria-pressed=true], .primary { background:#ebeff2; color:#121317; font-weight:600 }
+:focus-visible { outline:3px solid #b1daff; outline-offset:4px }
+.strip { font-size:.88rem; margin-top:.3rem }
+.strip button { background:none; border:0; text-decoration:underline }
+.settings { display:grid; grid-template-columns:minmax(0,1fr) 8rem; gap:.8rem; margin:1rem 0 }
+.controls button { flex:1 }
+.controls .primary { flex:2 }
+#status { color:white; margin-bottom:0 }
+#privacy { font-size:.9rem; margin:.5rem 0 2rem }
+details { border-top:1px solid #414449; padding:1rem 0 }
+summary { padding:.6rem 0; font-weight:600 }
+@media (max-width:520px) {
+  .settings { grid-template-columns:1fr }
+  .controls .primary, input { flex-basis:100% }
+  button { padding:.5rem }
+  header { font-size:.85rem }
+}

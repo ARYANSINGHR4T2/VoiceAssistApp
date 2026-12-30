@@ -1,15 +1,13 @@
 {
   "name": "voice-assist-app",
   "version": "1.0.0",
-  "description": "A voice-controlled accessibility app for people with no hands",
+  "description": "Keyboard-accessible web reader with optional spoken commands",
   "main": "index.js",
   "scripts": {
-    "android": "react-native run-android",
-    "ios": "react-native run-ios",
-    "start": "react-native start",
-    "test": "jest",
-    "lint": "eslint .",
-    "build": "react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res/"
+    "start": "bash setup.sh",
+    "test": "node --test tests/*.test.cjs",
+    "build": "node --check web/reader.js && node --check web/app.js",
+    "legacy:metro": "react-native start"
   },
   "dependencies": {
     "react": "18.2.0",
@@ -46,11 +44,10 @@
   },
   "keywords": [
     "accessibility",
-    "voice-control",
-    "hands-free",
-    "react-native",
-    "mobile-app"
+    "speech-synthesis",
+    "javascript",
+    "text-to-speech"
   ],
-  "author": "Your Name",
+  "author": "Aryan Singh",
   "license": "MIT"
 }
